@@ -35,13 +35,14 @@ export function ShopContent() {
   const searchParams = useSearchParams();
   const initialSearch = searchParams.get("search") || "";
   const initialCategory = searchParams.get("category") || "";
+  const initialCollection = searchParams.get("collection") || "";
   const initialSale = searchParams.get("sale") === "true";
 
   const [search, setSearch] = useState(initialSearch);
   const [selectedCategories, setSelectedCategories] = useState<string[]>(
     initialCategory ? [initialCategory] : []
   );
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 150]);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 300]);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [saleOnly, setSaleOnly] = useState(initialSale);
   const [sort, setSort] = useState("featured");
@@ -65,6 +66,10 @@ export function ShopContent() {
       result = result.filter((p) => selectedCategories.includes(p.categorySlug));
     }
 
+    if (initialCollection) {
+      result = result.filter((p) => p.collections?.includes(initialCollection));
+    }
+
     result = result.filter((p) => {
       const price = getEffectivePrice(p);
       return price >= priceRange[0] && price <= priceRange[1];
@@ -79,7 +84,7 @@ export function ShopContent() {
     }
 
     return sortProducts(result, sort);
-  }, [search, selectedCategories, priceRange, inStockOnly, saleOnly, sort]);
+  }, [search, selectedCategories, priceRange, inStockOnly, saleOnly, sort, initialCollection]);
 
   const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
   const paginatedProducts = filteredProducts.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
@@ -110,7 +115,13 @@ export function ShopContent() {
   return (
     <Container className="py-8 md:py-12">
       <div className="mb-8">
-        <h1 className="text-3xl font-semibold tracking-tight">Shop</h1>
+        <h1 className="font-serif text-3xl font-medium tracking-tight md:text-4xl">
+          {initialCollection === "carolina-edit"
+            ? "The Carolina Edit"
+            : initialCollection
+              ? initialCollection.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+              : "Shop"}
+        </h1>
         <p className="mt-2 text-muted-foreground">{filteredProducts.length} products</p>
       </div>
 
@@ -166,7 +177,7 @@ export function ShopContent() {
                 onClick={() => {
                   setSearch("");
                   setSelectedCategories([]);
-                  setPriceRange([0, 150]);
+                  setPriceRange([0, 300]);
                   setInStockOnly(false);
                   setSaleOnly(false);
                   setPage(1);

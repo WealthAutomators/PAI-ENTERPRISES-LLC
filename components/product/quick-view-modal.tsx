@@ -30,7 +30,11 @@ export function QuickViewModal({ product, open, onOpenChange }: QuickViewModalPr
   const hasDiscount = product.salePrice && product.salePrice < product.price;
 
   const handleAddToCart = () => {
-    addToCart(product, quantity);
+    const selected: Record<string, string> = {};
+    product.variants?.forEach((variant) => {
+      selected[variant.name] = variant.options[0];
+    });
+    addToCart(product, quantity, Object.keys(selected).length ? selected : undefined);
     onOpenChange(false);
     setQuantity(1);
   };

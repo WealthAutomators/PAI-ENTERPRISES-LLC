@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { Button } from "./button";
 
 interface SectionHeadingProps {
   title: string;
   subtitle?: string;
+  eyebrow?: string;
   viewMoreLink?: string;
   viewMoreText?: string;
   className?: string;
@@ -14,27 +14,42 @@ interface SectionHeadingProps {
 export function SectionHeading({
   title,
   subtitle,
+  eyebrow,
   viewMoreLink,
-  viewMoreText = "View More",
+  viewMoreText = "View all",
   className,
   centered = false,
 }: SectionHeadingProps) {
   return (
     <div
       className={cn(
-        "mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between",
+        "mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between",
         centered && "text-center sm:flex-col sm:items-center",
         className
       )}
     >
-      <div>
-        <h2 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">{title}</h2>
-        {subtitle && <p className="mt-2 text-muted-foreground">{subtitle}</p>}
+      <div className={cn(centered && "max-w-xl")}>
+        {eyebrow && (
+          <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.24em] text-muted-foreground">
+            {eyebrow}
+          </p>
+        )}
+        <h2 className="font-serif text-3xl font-medium tracking-tight text-foreground md:text-4xl lg:text-[2.75rem]">
+          {title}
+        </h2>
+        {subtitle && (
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
+            {subtitle}
+          </p>
+        )}
       </div>
       {viewMoreLink && (
-        <Button variant="link" asChild className="text-sm font-medium">
-          <Link href={viewMoreLink}>{viewMoreText} →</Link>
-        </Button>
+        <Link
+          href={viewMoreLink}
+          className="text-[11px] font-medium uppercase tracking-[0.18em] text-foreground underline-offset-4 hover:underline"
+        >
+          {viewMoreText}
+        </Link>
       )}
     </div>
   );

@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Heart, ShoppingBag, Truck, RotateCcw, Check } from "lucide-react";
 import { Product } from "@/types";
-import { formatPrice, calculateDiscount } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useRecentlyViewed } from "@/context/RecentlyViewedContext";
@@ -15,10 +15,12 @@ import { RelatedProducts, RecentlyViewedCarousel } from "@/components/product/pr
 import { Container } from "@/components/ui/container";
 import { PageHero } from "@/components/ui/page-layout";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { StarRating } from "@/components/ui/star-rating";
 import { QuantitySelector } from "@/components/ui/quantity-selector";
 import { Separator } from "@/components/ui/separator";
+import { company } from "@/data/company";
+import { FREE_SHIPPING_THRESHOLD } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 
 interface ProductDetailProps {
   product: Product;
@@ -27,6 +29,14 @@ interface ProductDetailProps {
 export function ProductDetail({ product }: ProductDetailProps) {
   const [quantity, setQuantity] = useState(1);
   const [addedToCart, setAddedToCart] = useState(false);
+  const defaultVariants = useMemo(() => {
+    const next: Record<string, string> = {};
+    product.variants?.forEach((variant) => {
+      next[variant.name] = variant.options[0];
+    });
+    return next;
+  }, [product]);
+  const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>(defaultVariants);
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { recentlyViewed, addRecentlyViewed } = useRecentlyViewed();
@@ -36,21 +46,45 @@ export function ProductDetail({ product }: ProductDetailProps) {
 
   useEffect(() => {
     addRecentlyViewed(product.slug);
-  }, [product.slug, addRecentlyViewed]);
+    setSelectedVariants(defaultVariants);
+    setQuantity(1);
+  }, [product.slug, addRecentlyViewed, defaultVariants]);
 
   const handleAddToCart = () => {
-    addToCart(product, quantity);
+    addToCart(product, quantity, selectedVariants);
     setAddedToCart(true);
     setTimeout(() => setAddedToCart(false), 2000);
   };
 
   const handleBuyNow = () => {
-    addToCart(product, quantity);
+    addToCart(product, quantity, selectedVariants);
     router.push("/checkout");
+  };
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description,
+    sku: product.sku,
+    image: product.images,
+    brand: { "@type": "Brand", name: company.name },
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: product.salePrice ?? product.price,
+      availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    },
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: product.rating,
+      reviewCount: product.reviews,
+    },
   };
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <PageHero
         breadcrumbs={[
           { label: "Shop", href: "/shop" },
@@ -64,38 +98,62 @@ export function ProductDetail({ product }: ProductDetailProps) {
           <ProductGallery images={product.images} name={product.name} />
 
           <div className="flex flex-col">
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
               {product.category}
             </p>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl lg:text-4xl">
+            <h1 className="mt-2 font-serif text-3xl font-medium tracking-tight md:text-4xl">
               {product.name}
             </h1>
+            <p className="mt-2 text-sm text-muted-foreground">{product.shortDescription}</p>
 
             <StarRating rating={product.rating} reviews={product.reviews} className="mt-4" size="md" />
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
               {hasDiscount ? (
                 <>
-                  <span className="text-3xl font-semibold text-accent">
-                    {formatPrice(product.salePrice!)}
-                  </span>
-                  <span className="text-xl text-muted-foreground line-through">
-                    {formatPrice(product.price)}
-                  </span>
-                  <Badge variant="sale">-{calculateDiscount(product.price, product.salePrice!)}% OFF</Badge>
+                  <span className="text-2xl font-medium">{formatPrice(product.salePrice!)}</span>
+                  <span className="text-lg text-muted-foreground line-through">{formatPrice(product.price)}</span>
                 </>
               ) : (
-                <span className="text-3xl font-semibold">{formatPrice(product.price)}</span>
+                <span className="text-2xl font-medium">{formatPrice(product.price)}</span>
               )}
             </div>
+
+            {product.variants?.map((variant) => (
+              <div key={variant.name} className="mt-6">
+                <p className="mb-2 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+                  {variant.name}: {selectedVariants[variant.name]}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {variant.options.map((option) => {
+                    const active = selectedVariants[variant.name] === option;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        onClick={() => setSelectedVariants((prev) => ({ ...prev, [variant.name]: option }))}
+                        className={cn(
+                          "min-h-10 border px-3 py-2 text-sm transition-colors",
+                          active
+                            ? "border-foreground bg-foreground text-background"
+                            : "border-border bg-card hover:border-foreground"
+                        )}
+                      >
+                        {option}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <QuantitySelector quantity={quantity} onChange={setQuantity} max={product.stock} />
               <span className="text-sm text-muted-foreground">
                 {product.stock > 0 ? (
                   <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-primary" />
-                    {product.stock} in stock
+                    <span className="h-2 w-2 rounded-full bg-olive" />
+                    In stock
                   </span>
                 ) : (
                   "Out of stock"
@@ -104,53 +162,43 @@ export function ProductDetail({ product }: ProductDetailProps) {
             </div>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Button
-                size="lg"
-                className="flex-1 transition-all"
-                onClick={handleAddToCart}
-                disabled={product.stock === 0}
-              >
+              <Button size="lg" className="flex-1" onClick={handleAddToCart} disabled={product.stock === 0}>
                 {addedToCart ? (
                   <>
                     <Check className="h-4 w-4" />
-                    Added to Cart
+                    Added to cart
                   </>
                 ) : (
                   <>
                     <ShoppingBag className="h-4 w-4" />
-                    Add to Cart
+                    Add to cart
                   </>
                 )}
               </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="flex-1"
-                onClick={handleBuyNow}
-                disabled={product.stock === 0}
-              >
-                Buy Now
+              <Button size="lg" variant="outline" className="flex-1" onClick={handleBuyNow} disabled={product.stock === 0}>
+                Buy now
               </Button>
               <Button
                 size="lg"
                 variant="secondary"
                 onClick={() => toggleWishlist(product.id)}
                 aria-label={inWishlist ? "Remove from wishlist" : "Add to wishlist"}
-                className="transition-transform active:scale-95"
               >
-                <Heart className={`h-4 w-4 transition-colors ${inWishlist ? "fill-accent text-accent" : ""}`} />
+                <Heart className={cn("h-4 w-4", inWishlist && "fill-accent text-accent")} />
               </Button>
             </div>
 
             <Separator className="my-8" />
 
-            <div className="space-y-1 text-sm text-muted-foreground">
+            <p className="leading-relaxed text-muted-foreground">{product.description}</p>
+
+            <div className="mt-6 space-y-1 text-sm text-muted-foreground">
               <p>
                 <span className="font-medium text-foreground">SKU:</span> {product.sku}
               </p>
               <p>
                 <span className="font-medium text-foreground">Category:</span>{" "}
-                <Link href={`/categories/${product.categorySlug}`} className="text-primary hover:underline">
+                <Link href={`/categories/${product.categorySlug}`} className="hover:underline">
                   {product.category}
                 </Link>
               </p>
@@ -160,8 +208,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
 
         <div className="mt-16 space-y-12">
           <section>
-            <h2 className="text-xl font-semibold md:text-2xl">Product Description</h2>
-            <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">{product.description}</p>
+            <h2 className="font-serif text-2xl font-medium">Details</h2>
             <ul className="mt-6 grid gap-2 sm:grid-cols-2">
               {product.features.map((feature) => (
                 <li key={feature} className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -173,8 +220,8 @@ export function ProductDetail({ product }: ProductDetailProps) {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold md:text-2xl">Specifications</h2>
-            <dl className="mt-4 max-w-lg divide-y divide-border rounded-lg border border-border">
+            <h2 className="font-serif text-2xl font-medium">Specifications</h2>
+            <dl className="mt-4 max-w-lg divide-y divide-border border border-border">
               {Object.entries(product.specifications).map(([key, value]) => (
                 <div key={key} className="flex justify-between px-4 py-3 text-sm">
                   <dt className="text-muted-foreground">{key}</dt>
@@ -185,31 +232,26 @@ export function ProductDetail({ product }: ProductDetailProps) {
           </section>
 
           <div className="grid gap-6 sm:grid-cols-2">
-            <section className="rounded-lg border border-border bg-muted/20 p-6">
+            <section className="border border-border bg-muted/30 p-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                  <Truck className="h-5 w-5 text-primary" />
-                </div>
-                <h2 className="text-lg font-semibold">Shipping Information</h2>
+                <Truck className="h-5 w-5 text-primary" />
+                <h2 className="font-serif text-xl">Shipping</h2>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                Free standard shipping on orders over $75. Standard delivery takes 3–5 business days.
+                Free standard shipping on orders over {formatPrice(FREE_SHIPPING_THRESHOLD)}. Standard delivery takes 3–5 business days.
                 Express shipping (1–2 business days) is available at checkout for $14.99.
-                We ship to all 50 US states. Orders placed before 2pm EST ship same day.
+                We ship to all 50 US states.
               </p>
             </section>
 
-            <section className="rounded-lg border border-border bg-muted/20 p-6">
+            <section className="border border-border bg-muted/30 p-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                  <RotateCcw className="h-5 w-5 text-primary" />
-                </div>
-                <h2 className="text-lg font-semibold">Returns Information</h2>
+                <RotateCcw className="h-5 w-5 text-primary" />
+                <h2 className="font-serif text-xl">Returns</h2>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                We offer a 30-day hassle-free return policy. Items must be unused, in original
-                packaging, and with tags attached. Return shipping is free for defective items.
-                Refunds are processed within 5–7 business days after we receive your return.
+                30-day returns on unused items in original packaging. Use the contact form to start a return.
+                Refunds are processed within 5–7 business days after we receive the parcel.
               </p>
             </section>
           </div>

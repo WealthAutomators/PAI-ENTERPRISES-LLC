@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useState, ReactNode } from "react";
 import { CartItem, Product } from "@/types";
 import { getProductById, getEffectivePrice } from "@/data/products";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -9,13 +9,14 @@ import { TAX_RATE, FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING } from "@/lib/cons
 interface StoredCartItem {
   productId: string;
   quantity: number;
+  selectedVariants?: Record<string, string>;
 }
 
 interface CartContextType {
   items: CartItem[];
-  addToCart: (product: Product, quantity?: number) => void;
-  removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  addToCart: (product: Product, quantity?: number, selectedVariants?: Record<string, string>) => void;
+  removeFromCart: (productId: string, selectedVariants?: Record<string, string>) => void;
+  updateQuantity: (productId: string, quantity: number, selectedVariants?: Record<string, string>) => void;
   clearCart: () => void;
   itemCount: number;
   subtotal: number;
@@ -23,59 +24,90 @@ interface CartContextType {
   tax: number;
   total: number;
   isHydrated: boolean;
+  isCartOpen: boolean;
+  openCart: () => void;
+  closeCart: () => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+function variantsMatch(a?: Record<string, string>, b?: Record<string, string>) {
+  const left = a ?? {};
+  const right = b ?? {};
+  const keys = new Set([...Object.keys(left), ...Object.keys(right)]);
+  for (const key of keys) {
+    if (left[key] !== right[key]) return false;
+  }
+  return true;
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [storedItems, setStoredItems, isHydrated] = useLocalStorage<StoredCartItem[]>("aam-partners-cart", []);
+  const [storedItems, setStoredItems, isHydrated] = useLocalStorage<StoredCartItem[]>("pai-enterprises-cart", []);
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   const items: CartItem[] = useMemo(() => {
-    return storedItems
-      .map((item) => {
-        const product = getProductById(item.productId);
-        if (!product) return null;
-        return { product, quantity: item.quantity };
-      })
-      .filter((item): item is CartItem => item !== null);
+    const next: CartItem[] = [];
+    for (const item of storedItems) {
+      const product = getProductById(item.productId);
+      if (!product) continue;
+      next.push({
+        product,
+        quantity: item.quantity,
+        selectedVariants: item.selectedVariants,
+      });
+    }
+    return next;
   }, [storedItems]);
 
   const addToCart = useCallback(
-    (product: Product, quantity = 1) => {
+    (product: Product, quantity = 1, selectedVariants?: Record<string, string>) => {
       setStoredItems((prev) => {
-        const existing = prev.find((i) => i.productId === product.id);
+        const existing = prev.find(
+          (i) => i.productId === product.id && variantsMatch(i.selectedVariants, selectedVariants)
+        );
         if (existing) {
           return prev.map((i) =>
-            i.productId === product.id ? { ...i, quantity: i.quantity + quantity } : i
+            i.productId === product.id && variantsMatch(i.selectedVariants, selectedVariants)
+              ? { ...i, quantity: i.quantity + quantity }
+              : i
           );
         }
-        return [...prev, { productId: product.id, quantity }];
+        return [...prev, { productId: product.id, quantity, selectedVariants }];
       });
+      setIsCartOpen(true);
     },
     [setStoredItems]
   );
 
   const removeFromCart = useCallback(
-    (productId: string) => {
-      setStoredItems((prev) => prev.filter((i) => i.productId !== productId));
+    (productId: string, selectedVariants?: Record<string, string>) => {
+      setStoredItems((prev) =>
+        prev.filter((i) => !(i.productId === productId && variantsMatch(i.selectedVariants, selectedVariants)))
+      );
     },
     [setStoredItems]
   );
 
   const updateQuantity = useCallback(
-    (productId: string, quantity: number) => {
+    (productId: string, quantity: number, selectedVariants?: Record<string, string>) => {
       if (quantity <= 0) {
-        setStoredItems((prev) => prev.filter((i) => i.productId !== productId));
+        setStoredItems((prev) =>
+          prev.filter((i) => !(i.productId === productId && variantsMatch(i.selectedVariants, selectedVariants)))
+        );
         return;
       }
       setStoredItems((prev) =>
-        prev.map((i) => (i.productId === productId ? { ...i, quantity } : i))
+        prev.map((i) =>
+          i.productId === productId && variantsMatch(i.selectedVariants, selectedVariants) ? { ...i, quantity } : i
+        )
       );
     },
     [setStoredItems]
   );
 
   const clearCart = useCallback(() => setStoredItems([]), [setStoredItems]);
+  const openCart = useCallback(() => setIsCartOpen(true), []);
+  const closeCart = useCallback(() => setIsCartOpen(false), []);
 
   const itemCount = useMemo(
     () => items.reduce((sum, item) => sum + item.quantity, 0),
@@ -104,8 +136,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       tax,
       total,
       isHydrated,
+      isCartOpen,
+      openCart,
+      closeCart,
     }),
-    [items, addToCart, removeFromCart, updateQuantity, clearCart, itemCount, subtotal, shipping, tax, total, isHydrated]
+    [items, addToCart, removeFromCart, updateQuantity, clearCart, itemCount, subtotal, shipping, tax, total, isHydrated, isCartOpen, openCart, closeCart]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

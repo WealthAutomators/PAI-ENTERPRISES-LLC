@@ -28,7 +28,7 @@ export function CheckoutForm() {
   if (items.length === 0) {
     return (
       <Container className="py-16 text-center">
-        <h1 className="text-3xl font-semibold">Checkout</h1>
+        <h1 className="font-serif text-3xl font-medium tracking-tight">Checkout</h1>
         <p className="mt-4 text-muted-foreground">Your cart is empty.</p>
         <Button asChild size="lg" className="mt-8">
           <Link href="/shop">Continue Shopping</Link>
@@ -56,13 +56,13 @@ export function CheckoutForm() {
       )}
 
       <Container className="py-8 md:py-12">
-      <h1 className="mb-8 text-3xl font-semibold tracking-tight">Checkout</h1>
+      <h1 className="mb-8 font-serif text-3xl font-medium tracking-tight md:text-4xl">Checkout</h1>
 
       <form onSubmit={handlePlaceOrder}>
         <div className="grid gap-10 lg:grid-cols-5">
           <div className="space-y-8 lg:col-span-3">
             <section>
-              <h2 className="mb-4 text-lg font-semibold">Customer Information</h2>
+              <h2 className="mb-4 font-serif text-2xl font-medium">Customer Information</h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <Label htmlFor="firstName">First Name</Label>
@@ -86,7 +86,7 @@ export function CheckoutForm() {
             <Separator />
 
             <section>
-              <h2 className="mb-4 text-lg font-semibold">Shipping Address</h2>
+              <h2 className="mb-4 font-serif text-2xl font-medium">Shipping Address</h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <Label htmlFor="address">Street Address</Label>
@@ -137,7 +137,7 @@ export function CheckoutForm() {
             <Separator />
 
             <section>
-              <h2 className="mb-4 text-lg font-semibold">Card Details</h2>
+              <h2 className="mb-4 font-serif text-2xl font-medium">Card Details</h2>
               <div className="grid gap-4">
                 <div>
                   <Label htmlFor="cardNumber">Card Number</Label>
@@ -158,8 +158,8 @@ export function CheckoutForm() {
           </div>
 
           <div className="lg:col-span-2">
-            <div className="sticky top-24 rounded-lg border border-border p-6">
-              <h2 className="text-lg font-semibold">Order Summary</h2>
+            <div className="sticky top-24 border border-border bg-card p-6">
+              <h2 className="font-serif text-2xl font-medium">Order Summary</h2>
 
               <div className="mt-4 max-h-64 space-y-3 overflow-y-auto">
                 {items.map((item) => (

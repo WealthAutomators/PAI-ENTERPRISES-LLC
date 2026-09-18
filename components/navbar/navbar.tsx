@@ -1,59 +1,76 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { Heart, Menu, ShoppingBag, User, X } from "lucide-react";
-import { company } from "@/data/company";
+import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { navigationLinks } from "@/data/navigation";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { Container } from "@/components/ui/container";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-export function Navbar() {
+interface NavbarProps {
+  compact?: boolean;
+  onSearchOpen: () => void;
+}
+
+export function Navbar({ compact = false, onSearchOpen }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
-  const { itemCount } = useCart();
+  const { itemCount, openCart } = useCart();
   const { wishlist } = useWishlist();
 
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
+
   return (
-    <header className="border-b border-border bg-white">
+    <header className="bg-background">
       <Container>
-        <div className="flex h-14 items-center gap-4 lg:h-16">
-          <Link href="/" className="flex shrink-0 items-center">
-            <Image
-              src="/logo/logo.svg"
-              alt={company.name}
-              width={220}
-              height={44}
-              priority
-              className="h-10 w-auto sm:h-11 lg:h-12"
-            />
+        <div className={cn("flex items-center gap-4 transition-all duration-300", compact ? "h-14" : "h-16 lg:h-[4.5rem]")}>
+          <button
+            type="button"
+            className="flex h-10 w-10 items-center justify-center lg:hidden"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open menu"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+
+          <Link href="/" className="flex shrink-0 flex-col leading-none">
+            <span className="font-serif text-[1.35rem] font-medium tracking-[0.08em] text-foreground sm:text-[1.55rem]">
+              PAI ENTERPRISES
+            </span>
+            <span className="mt-0.5 hidden text-[9px] font-medium uppercase tracking-[0.28em] text-muted-foreground sm:block">
+              LLC
+            </span>
           </Link>
 
           <nav className="hidden flex-1 justify-center lg:flex">
-            <ul className="flex items-center gap-0.5">
+            <ul className="flex items-center gap-1">
               {navigationLinks.map((link) => (
                 <li
-                  key={link.href}
+                  key={`${link.label}-${link.href}`}
                   className="relative"
                   onMouseEnter={() => link.children && setActiveDropdown(link.label)}
                   onMouseLeave={() => setActiveDropdown(null)}
                 >
                   <Link
                     href={link.href}
-                    className="rounded-lg px-3 py-2 text-sm font-medium text-foreground/85 transition-colors hover:bg-primary/5 hover:text-primary"
+                    className="px-3 py-2 text-[12px] font-medium uppercase tracking-[0.14em] text-foreground/75 transition-colors hover:text-foreground"
                   >
                     {link.label}
                   </Link>
                   {link.children && activeDropdown === link.label && (
-                    <div className="absolute left-0 top-full z-50 mt-1 min-w-[210px] rounded-xl border border-border bg-white py-1.5 shadow-lg">
+                    <div className="absolute left-0 top-full z-50 min-w-[220px] border border-border bg-card py-2">
                       {link.children.map((child) => (
                         <Link
                           key={child.href}
                           href={child.href}
-                          className="block px-3 py-2 text-sm text-foreground hover:bg-muted hover:text-primary"
+                          className="block px-4 py-2 text-sm text-foreground/80 hover:bg-muted hover:text-foreground"
                         >
                           {child.label}
                         </Link>
@@ -65,76 +82,111 @@ export function Navbar() {
             </ul>
           </nav>
 
-          <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
-            <Button variant="ghost" size="icon" asChild className="relative h-9 w-9">
-              <Link href="/wishlist" aria-label="Wishlist">
-                <Heart className="h-[18px] w-[18px]" />
-                {wishlist.length > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
-                    {wishlist.length}
-                  </span>
-                )}
-              </Link>
-            </Button>
+          <div className="ml-auto flex items-center gap-0.5">
+            <button
+              type="button"
+              className="flex h-10 w-10 items-center justify-center text-foreground"
+              onClick={onSearchOpen}
+              aria-label="Search"
+            >
+              <Search className="h-[18px] w-[18px]" />
+            </button>
 
-            <Button variant="ghost" size="icon" asChild className="h-9 w-9">
-              <Link href="/profile" aria-label="Log in">
-                <User className="h-[18px] w-[18px]" />
-              </Link>
-            </Button>
+            <Link href="/profile" aria-label="Account" className="hidden h-10 w-10 items-center justify-center sm:flex">
+              <User className="h-[18px] w-[18px]" />
+            </Link>
 
-            <Button variant="ghost" size="icon" asChild className="relative h-9 w-9">
-              <Link href="/cart" aria-label="Cart">
-                <ShoppingBag className="h-[18px] w-[18px]" />
-                {itemCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">
-                    {itemCount}
-                  </span>
-                )}
-              </Link>
-            </Button>
+            <Link href="/wishlist" aria-label="Wishlist" className="relative hidden h-10 w-10 items-center justify-center sm:flex">
+              <Heart className="h-[18px] w-[18px]" />
+              {wishlist.length > 0 && (
+                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-medium text-primary-foreground">
+                  {wishlist.length}
+                </span>
+              )}
+            </Link>
 
-            <Button variant="ghost" size="icon" className="h-9 w-9 lg:hidden" onClick={() => setMobileOpen(!mobileOpen)}>
-              {mobileOpen ? <X className="h-[18px] w-[18px]" /> : <Menu className="h-[18px] w-[18px]" />}
-            </Button>
+            <button
+              type="button"
+              className="relative flex h-10 w-10 items-center justify-center"
+              onClick={openCart}
+              aria-label="Cart"
+            >
+              <ShoppingBag className="h-[18px] w-[18px]" />
+              {itemCount > 0 && (
+                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-medium text-primary-foreground">
+                  {itemCount}
+                </span>
+              )}
+            </button>
           </div>
         </div>
       </Container>
 
-      {mobileOpen && (
-        <div className="border-t border-border bg-white lg:hidden">
-          <Container className="py-3">
-            <ul className="space-y-0.5">
-              {navigationLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted"
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    {link.label}
-                  </Link>
-                  {link.children && (
-                    <ul className="ml-3 mt-0.5 space-y-0.5 border-l border-border pl-3">
-                      {link.children.map((child) => (
-                        <li key={child.href}>
-                          <Link
-                            href={child.href}
-                            className="block rounded-lg px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-primary"
-                            onClick={() => setMobileOpen(false)}
-                          >
-                            {child.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </Container>
-        </div>
-      )}
+      <div
+        className={cn(
+          "fixed inset-0 z-[80] lg:hidden",
+          mobileOpen ? "pointer-events-auto" : "pointer-events-none"
+        )}
+      >
+        <button
+          type="button"
+          aria-label="Close menu"
+          onClick={() => setMobileOpen(false)}
+          className={cn(
+            "absolute inset-0 bg-foreground/40 transition-opacity",
+            mobileOpen ? "opacity-100" : "opacity-0"
+          )}
+        />
+        <nav
+          className={cn(
+            "absolute left-0 top-0 flex h-full w-[min(100%,22rem)] flex-col bg-background transition-transform duration-300",
+            mobileOpen ? "translate-x-0" : "-translate-x-full"
+          )}
+        >
+          <div className="flex items-center justify-between border-b border-border px-5 py-4">
+            <span className="font-serif text-lg tracking-[0.08em]">PAI ENTERPRISES</span>
+            <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close menu" className="flex h-10 w-10 items-center justify-center">
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          <ul className="flex-1 overflow-y-auto px-5 py-6">
+            {navigationLinks.map((link) => (
+              <li key={`${link.label}-${link.href}`} className="border-b border-border/70 py-3">
+                <Link
+                  href={link.href}
+                  className="block text-sm font-medium uppercase tracking-[0.16em]"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {link.label}
+                </Link>
+                {link.children && (
+                  <ul className="mt-2 space-y-1 pl-1">
+                    {link.children.map((child) => (
+                      <li key={child.href}>
+                        <Link
+                          href={child.href}
+                          className="block py-1.5 text-sm text-muted-foreground"
+                          onClick={() => setMobileOpen(false)}
+                        >
+                          {child.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+            <li className="mt-4 space-y-2">
+              <Link href="/profile" className="block py-2 text-sm" onClick={() => setMobileOpen(false)}>
+                Account
+              </Link>
+              <Link href="/wishlist" className="block py-2 text-sm" onClick={() => setMobileOpen(false)}>
+                Wishlist
+              </Link>
+            </li>
+          </ul>
+        </nav>
+      </div>
     </header>
   );
 }

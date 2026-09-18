@@ -4,25 +4,33 @@ import { featuredCollection, homepageFeaturedSlugs } from "@/data/homepage";
 import { getProductsBySlugs } from "@/data/products";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { Carousel } from "@/components/ui/carousel";
 import { ProductCard } from "@/components/product/product-card";
 
 export function FeaturedCollection() {
   const products = getProductsBySlugs(homepageFeaturedSlugs);
+  const [lead, ...rest] = products;
 
   return (
-    <section className="py-12 md:py-16">
+    <section className="border-y border-border bg-card/70 py-16 md:py-24">
       <Container>
         <SectionHeading
+          eyebrow="Featured"
           title={featuredCollection.title}
           subtitle={featuredCollection.description}
-          viewMoreLink={`/categories/${featuredCollection.categorySlug}`}
+          viewMoreLink="/shop"
         />
-        <Carousel slidesToShow={5} className="px-8">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </Carousel>
+        <div className="grid gap-6 md:grid-cols-12">
+          {lead && (
+            <div className="md:col-span-6 lg:col-span-5">
+              <ProductCard product={lead} featured />
+            </div>
+          )}
+          <div className="grid grid-cols-2 gap-4 md:col-span-6 lg:col-span-7 lg:grid-cols-3 lg:gap-6">
+            {rest.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </div>
       </Container>
     </section>
   );
