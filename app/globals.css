@@ -106,3 +106,11 @@ body {
 .hero-image {
   animation: kenburns 22s ease-out forwards;
 }
+
+/* mobile-overflow-guard */
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+}
