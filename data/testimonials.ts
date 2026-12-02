@@ -6,7 +6,7 @@ export const testimonials: Testimonial[] = [
     name: "Claire M.",
     rating: 5,
     text: "We reach for the Glass Spice Jars for weeknight dinners almost daily. Sturdy, easy to use, and set of several turned out to be genuinely useful.",
-    location: "Huntersville, NC",
+    location: "Austin, TX",
   },
   {
     id: "2",
