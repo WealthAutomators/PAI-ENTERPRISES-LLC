@@ -1,4 +1,4 @@
-import { company, companyAddressLine } from "@/data/company";
+import { company } from "@/data/company";
 import { testimonials } from "@/data/testimonials";
 import { PageHero, PageSection } from "@/components/ui/page-layout";
 import { Container } from "@/components/ui/container";
@@ -31,11 +31,10 @@ export default function AboutPage() {
               table, outdoor living, travel, and the personal objects that close the day.
             </p>
             <p className="mt-4">
-              Based in Huntersville, North Carolina, near Lake Norman, we buy the way we would
+              We buy the way we would
               furnish a house: slowly, with a preference for materials and forms that stay in use.
               The regional influence is in the light, the palette, and the pace — not in slogans.
             </p>
-            <p className="mt-4 text-sm">{companyAddressLine}</p>
           </PageSection>
         </div>
 

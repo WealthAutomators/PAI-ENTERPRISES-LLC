@@ -31,7 +31,6 @@ export const metadata: Metadata = {
   authors: [{ name: company.name }],
   keywords: [
     "PAI ENTERPRISES LLC",
-    "Huntersville",
     "Lake Norman",
     "contemporary home",
     "lifestyle retailer",
@@ -58,14 +57,6 @@ const organizationJsonLd = {
   name: company.name,
   alternateName: company.displayName,
   description: company.description,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: company.address.street,
-    addressLocality: company.address.city,
-    addressRegion: company.address.state,
-    postalCode: company.address.zip,
-    addressCountry: "US",
-  },
 };
 
 export default function RootLayout({

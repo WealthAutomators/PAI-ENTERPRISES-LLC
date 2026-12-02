@@ -8,7 +8,7 @@ export const heroSlides: HeroSlide[] = [
   {
     id: "1",
     image: "/hero/hero-1.jpg",
-    eyebrow: "Huntersville · Lake Norman",
+    eyebrow: "Everyday living",
     headline: "Rooms meant to be lived in.",
     description:
       "A considered catalog for contemporary Carolina living — home, table, outdoor days, and the quiet objects in between.",
@@ -215,12 +215,12 @@ export const promotionalBanner: PromoBanner = {
 export const aboutSection = {
   title: "Chosen for the way a house actually runs.",
   description:
-    "PAI ENTERPRISES LLC gathers useful, well-made products for contemporary everyday living — home, table, outdoor days, travel, and the small personal objects that close the day. We are based in Huntersville, North Carolina, and we buy the way we would furnish a house: slowly, and with a preference for things that stay in use.",
+    "PAI ENTERPRISES LLC gathers useful, well-made products for contemporary everyday living — home, table, outdoor days, travel, and the small personal objects that close the day. We buy the way we would furnish a house: slowly, and with a preference for things that stay in use.",
   checklist: [
     "A considered catalog, not a marketplace of everything",
     "Home, kitchen, outdoor living, travel, and everyday essentials",
     "Materials and forms that sit comfortably in a modern house",
-    "Selected in Huntersville for households across the country",
+    "Selected for households across the country",
   ],
   buttonText: "Our approach",
   buttonLink: "/about",

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { company, companyAddressLine } from "@/data/company";
+import { company } from "@/data/company";
 import { footerLinks, paymentMethods } from "@/data/navigation";
 import { Container } from "@/components/ui/container";
 import { Separator } from "@/components/ui/separator";
@@ -14,11 +14,6 @@ export function Footer() {
             <p className="font-serif text-2xl tracking-[0.06em]">{company.displayName}</p>
             <p className="mt-1 text-[10px] uppercase tracking-[0.24em] text-primary-foreground/70">LLC</p>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-primary-foreground/75">{company.description}</p>
-            <p className="mt-6 text-sm leading-relaxed text-primary-foreground/80">
-              {company.address.street}
-              <br />
-              {company.address.city}, {company.address.state} {company.address.zip}
-            </p>
           </div>
 
           <div>
@@ -71,7 +66,6 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-            <p className="mt-8 text-xs leading-relaxed text-primary-foreground/65">{companyAddressLine}</p>
           </div>
         </div>
       </Container>

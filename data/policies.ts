@@ -1,4 +1,4 @@
-import { company, companyAddressLine } from "./company";
+import { company } from "./company";
 
 export const faqItems = [
   {
@@ -49,7 +49,7 @@ export const faqItems = [
   {
     question: "How can I contact customer support?",
     answer:
-      `Our support team is available Monday through Friday, 9am–6pm EST. Use the contact form on our website. We typically respond within one business day. Write to us at ${companyAddressLine}.`,
+      `Our support team is available Monday through Friday, 9am–6pm EST. Use the contact form on our website. We typically respond within one business day.`,
   },
 ];
 
@@ -157,7 +157,7 @@ export const refundPolicy = {
     },
     {
       title: "Contact Us",
-      content: `Questions about refunds? Reach our team Monday through Friday, 9am–6pm EST using the contact form, or write to ${company.name}, ${companyAddressLine}.`,
+      content: `Questions about refunds? Reach our team Monday through Friday, 9am–6pm EST using the contact form.`,
     },
   ],
 };
@@ -200,7 +200,7 @@ export const privacyPolicy = {
     },
     {
       title: "Contact",
-      content: `For privacy-related inquiries, use our contact form or write to: ${company.name}, ${companyAddressLine}.`,
+      content: `For privacy-related inquiries, use our contact form.`,
     },
   ],
 };
@@ -237,7 +237,7 @@ export const termsPolicy = {
     {
       title: "Governing Law",
       content:
-        "These terms are governed by the laws of the State of North Carolina, United States. Any disputes shall be resolved in the courts of Mecklenburg County, North Carolina.",
+        "These terms are governed by the laws of the State of North Carolina, United States. Any disputes shall be resolved in the courts of North Carolina.",
     },
   ],
 };
